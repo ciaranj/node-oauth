@@ -88,6 +88,20 @@ vows.describe('OAuth2').addBatch({
             assert.equal( results.extra_1, 1);
             assert.equal( results.extra_2, "foo");
           });
+        },
+        'we should report an error, and not throw, when the response is JSON but not an object': function (oa) {
+          ['null', '42', '"text"', '[]'].forEach(function (body) {
+            var callbackCalled= false;
+            oa._request= function(method, url, headers, post_body, access_token, callback) {
+              callback(null, body, { statusCode: 200 });
+            };
+            oa.getOAuthAccessToken("", {}, function(error, access_token) {
+              callbackCalled= true;
+              assert.deepEqual( error, { statusCode: 200, data: body });
+              assert.equal( access_token, undefined);
+            });
+            assert.ok( callbackCalled, "callback called for " + body);
+          });
         }
       },
       'When no grant_type parameter is specified': {
